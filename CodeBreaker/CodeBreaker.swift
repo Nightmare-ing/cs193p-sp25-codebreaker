@@ -9,21 +9,17 @@ import Foundation
 
 
 struct CodeBreaker {
-    let themes: [[String]]
+    let themes: [String: [String]]
+    var currentThemeName: String = ""
     var numberOfPegs = 4
-    var masterCode: Code
-    var guessCode: Code
+    var masterCode: Code = Code(pegs: [])
+    var guessCode: Code = Code(pegs: [])
     var attemptCodes: [Code] = []
-    var pegChoices: [Peg]
+    var pegChoices: [Peg] = []
 
-    init(themes: [[String]]) {
+    init(themes: [String: [String]]) {
         self.themes = themes
-        pegChoices = themes.randomElement()?.map { Peg(content: $0) } ?? []
-        numberOfPegs = Int.random(in: 3...6)
-        masterCode = Code(kind: .master, numOfPegs: numberOfPegs)
-        masterCode.randomize(from: pegChoices)
-        guessCode = Code(kind: .guess, numOfPegs: numberOfPegs)
-        print(masterCode)
+        restartGame()
     }
     
     mutating func changeGuessPeg(at idx: Int) {
@@ -41,7 +37,15 @@ struct CodeBreaker {
     }
 
     mutating func restartGame() {
-        self = CodeBreaker(themes: themes)
+        if let (randomName, randomChoices) = themes.randomElement(), !randomChoices.isEmpty {
+            currentThemeName = randomName
+            pegChoices = randomChoices.map { Peg(content: $0) }
+        }
+        numberOfPegs = Int.random(in: 3...6)
+        masterCode = Code(kind: .master, numOfPegs: numberOfPegs)
+        masterCode.randomize(from: pegChoices)
+        guessCode = Code(kind: .guess, numOfPegs: numberOfPegs)
+        print(masterCode)
     }
 }
 
