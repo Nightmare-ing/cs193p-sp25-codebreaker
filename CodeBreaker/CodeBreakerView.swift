@@ -1,11 +1,16 @@
 import SwiftUI
-import Playgrounds
 
 struct CodeBreakerView: View {
-    @State var game = CodeBreaker()
+    private static let themes: [String: [String]] = [
+        "Faces": ["😌", "🙃", "🫪", "🤨"],
+        "Transport": ["🚗", "🚲", "🛩️", "⛵"],
+        "Standard Colors": Array(Color.playableNames.shuffled().prefix(4)),
+    ]
+    @State var game = CodeBreaker(themes: themes)
     
     var body: some View {
         VStack {
+            Text(game.currentThemeName)
             CodeView(code: game.masterCode)
             CodeView(code: game.guessCode) { idx in
                 game.changeGuessPeg(at: idx)
